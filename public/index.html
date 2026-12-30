@@ -1,0 +1,2622 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VPN Config Unpacker — Telegram Bot</title>
+    <meta
+      name="description"
+      content="بوت تيليجرام وواجهة تحكم لفك تشفير إعدادات VPN (ehi · ehil · hc · ssc · nm · dark · npvt · hat · sip · tls · wyr · renz · sandok · noobdev · prince) مع اكتشاف تلقائي لأي صيغة جديدة والتحكم في الوضع العام والخاص للأدمن"
+    />
+    <meta property="og:title" content="VPN Config Unpacker — Telegram Bot" />
+    <meta
+      property="og:description"
+      content="بوت تيليجرام وواجهة تحكم لفك تشفير إعدادات VPN (ehi · ehil · hc · ssc · nm · dark · npvt · hat · sip · tls · wyr · renz · sandok · noobdev · prince) مع اكتشاف تلقائي لأي صيغة جديدة والتحكم في الوضع العام والخاص للأدمن"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg-canvas: #0e1621;
+        --bg-surface: #17212b;
+        --bg-surface-hover: #1f2c3a;
+        --bg-bubble-in: #182533;
+        --bg-bubble-out: #2b5278;
+        --border: #242f3d;
+        --border-strong: #324154;
+        --text: #f5f7fa;
+        --text-muted: #8b9bb0;
+        --text-subtle: #6b7c90;
+        --accent: #3390ec;
+        --accent-hover: #2b7fd4;
+        --ok: #4ade80;
+        --warn: #fbbf24;
+        --err: #f87171;
+        --kb-bg: rgba(255, 255, 255, 0.06);
+        --kb-hover: rgba(51, 144, 236, 0.24);
+        --font-ui: 'Cairo', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+        --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        background: var(--bg-canvas);
+        color: var(--text);
+        font-family: var(--font-ui);
+        -webkit-font-smoothing: antialiased;
+        overflow: hidden;
+      }
+
+      button,
+      input,
+      textarea {
+        font-family: inherit;
+      }
+
+      button:focus-visible,
+      input:focus-visible,
+      textarea:focus-visible,
+      a:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .mono {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .tabular {
+        font-variant-numeric: tabular-nums;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      /* App Shell */
+      .app {
+        display: flex;
+        height: 100dvh;
+        width: 100%;
+        overflow: hidden;
+        background: var(--bg-canvas);
+      }
+
+      /* Sidebar (Right in RTL) */
+      .sidebar {
+        width: 340px;
+        min-width: 300px;
+        max-width: 360px;
+        background: var(--bg-surface);
+        border-left: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        overflow-y: auto;
+        flex-shrink: 0;
+        z-index: 30;
+      }
+
+      .sidebar-header {
+        padding: 16px 18px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 68px;
+      }
+
+      .bot-profile {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .bot-avatar {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: #243b55;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        color: #93c5fd;
+        border: 1px solid rgba(147, 197, 253, 0.2);
+      }
+
+      .bot-identity {
+        min-width: 0;
+      }
+
+      .bot-name {
+        font-size: 0.98rem;
+        font-weight: 700;
+        margin: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .bot-meta {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .sidebar-close {
+        display: none;
+        background: transparent;
+        border: 1px solid var(--border);
+        color: var(--text-muted);
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+
+      .sidebar-section {
+        padding: 16px 18px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .section-title {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        margin: 0 0 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      /* Mode display & Admin toggle */
+      .mode-summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 10px 12px;
+        background: var(--bg-canvas);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        margin-bottom: 12px;
+      }
+
+      .mode-label {
+        font-size: 0.88rem;
+        font-weight: 700;
+      }
+
+      .mode-label.is-public {
+        color: var(--ok);
+      }
+
+      .mode-label.is-private {
+        color: var(--warn);
+      }
+
+      .mode-desc {
+        font-size: 0.76rem;
+        color: var(--text-muted);
+        margin-top: 2px;
+      }
+
+      .segmented {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px;
+        background: var(--bg-canvas);
+        border: 1px solid var(--border);
+        padding: 4px;
+        border-radius: 10px;
+      }
+
+      .segmented button {
+        border: none;
+        background: transparent;
+        color: var(--text-muted);
+        padding: 8px 10px;
+        border-radius: 7px;
+        font-size: 0.84rem;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+          color 160ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .segmented button:hover:not(:disabled) {
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.04);
+      }
+
+      .segmented button.active-public {
+        background: rgba(74, 222, 128, 0.14);
+        color: var(--ok);
+      }
+
+      .segmented button.active-private {
+        background: rgba(251, 191, 36, 0.14);
+        color: var(--warn);
+      }
+
+      .segmented button:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+
+      /* Form controls */
+      .field {
+        margin-bottom: 10px;
+      }
+
+      .field label {
+        display: block;
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        margin-bottom: 5px;
+      }
+
+      .input,
+      .textarea-sm {
+        width: 100%;
+        background: var(--bg-canvas);
+        border: 1px solid var(--border);
+        color: var(--text);
+        border-radius: 8px;
+        padding: 9px 11px;
+        font-size: 0.86rem;
+        transition: border-color 160ms ease;
+      }
+
+      .input:focus,
+      .textarea-sm:focus {
+        border-color: var(--accent);
+        outline: none;
+      }
+
+      .input-row {
+        display: flex;
+        gap: 8px;
+      }
+
+      .input-row .input {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        padding: 8px 14px;
+        font-size: 0.84rem;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+          border-color 160ms ease, color 160ms ease;
+      }
+
+      .btn-primary {
+        background: var(--accent);
+        color: #ffffff;
+      }
+
+      .btn-primary:hover:not(:disabled) {
+        background: var(--accent-hover);
+      }
+
+      .btn-secondary {
+        background: transparent;
+        border-color: var(--border-strong);
+        color: var(--text);
+      }
+
+      .btn-secondary:hover:not(:disabled) {
+        background: var(--bg-surface-hover);
+      }
+
+      .btn-danger {
+        background: transparent;
+        border-color: rgba(248, 113, 113, 0.35);
+        color: var(--err);
+      }
+
+      .btn-danger:hover:not(:disabled) {
+        background: rgba(248, 113, 113, 0.1);
+      }
+
+      .btn-block {
+        width: 100%;
+      }
+
+      .btn:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+
+      .helper-text {
+        font-size: 0.76rem;
+        color: var(--text-subtle);
+        margin: 8px 0 0;
+        line-height: 1.5;
+      }
+
+      .inline-error {
+        font-size: 0.78rem;
+        color: var(--err);
+        margin-top: 8px;
+      }
+
+      .inline-ok {
+        font-size: 0.78rem;
+        color: var(--ok);
+        margin-top: 8px;
+      }
+
+      /* Preview user switch */
+      .switch-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid var(--border);
+        font-size: 0.82rem;
+        color: var(--text-muted);
+      }
+
+      .switch-btn {
+        background: var(--bg-canvas);
+        border: 1px solid var(--border-strong);
+        color: var(--text-muted);
+        border-radius: 7px;
+        padding: 4px 10px;
+        font-size: 0.76rem;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .switch-btn.is-on {
+        border-color: rgba(251, 191, 36, 0.5);
+        color: var(--warn);
+        background: rgba(251, 191, 36, 0.1);
+      }
+
+      /* Allowed Users List */
+      .allowed-list {
+        list-style: none;
+        padding: 0;
+        margin: 10px 0 0;
+        max-height: 132px;
+        overflow-y: auto;
+      }
+
+      .allowed-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 6px 2px;
+        border-bottom: 1px solid rgba(36, 47, 61, 0.7);
+        font-size: 0.82rem;
+      }
+
+      .allowed-item:last-child {
+        border-bottom: none;
+      }
+
+      .remove-id-btn {
+        background: transparent;
+        border: none;
+        color: var(--err);
+        font-size: 0.76rem;
+        cursor: pointer;
+        padding: 2px 6px;
+        border-radius: 5px;
+      }
+
+      .remove-id-btn:hover {
+        background: rgba(248, 113, 113, 0.12);
+      }
+
+      /* Stats strip */
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--bg-canvas);
+        overflow: hidden;
+      }
+
+      .stat-cell {
+        padding: 10px 6px;
+        text-align: center;
+        border-left: 1px solid var(--border);
+      }
+
+      .stat-cell:last-child {
+        border-left: none;
+      }
+
+      .stat-val {
+        display: block;
+        font-size: 1rem;
+        font-weight: 700;
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+        color: var(--text);
+      }
+
+      .stat-lbl {
+        display: block;
+        font-size: 0.7rem;
+        color: var(--text-muted);
+        margin-top: 2px;
+      }
+
+      /* Commands list */
+      .cmd-list {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .cmd-item {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        background: transparent;
+        border: none;
+        color: var(--text);
+        text-align: right;
+        padding: 8px 10px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background-color 140ms ease;
+      }
+
+      .cmd-item:hover {
+        background: var(--bg-surface-hover);
+      }
+
+      .cmd-name {
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        color: #7cc4ff;
+        direction: ltr;
+        white-space: nowrap;
+      }
+
+      .cmd-desc {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      /* Main Chat Area */
+      .chat-pane {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        min-width: 0;
+        position: relative;
+        background-color: var(--bg-canvas);
+        background-image: radial-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+        background-size: 24px 24px;
+      }
+
+      .chat-topbar {
+        height: 68px;
+        min-height: 68px;
+        padding: 0 20px;
+        background: var(--bg-surface);
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-shrink: 0;
+      }
+
+      .chat-topbar-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .menu-toggle {
+        display: none;
+        background: transparent;
+        border: 1px solid var(--border);
+        color: var(--text);
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+
+      .topbar-title-wrap {
+        min-width: 0;
+      }
+
+      .topbar-title {
+        font-size: 1rem;
+        font-weight: 700;
+        margin: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .topbar-subtitle {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .topbar-subtitle .mode-public-text {
+        color: var(--ok);
+      }
+
+      .topbar-subtitle .mode-private-text {
+        color: var(--warn);
+      }
+
+      .topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-shrink: 0;
+      }
+
+      /* Messages stream */
+      .messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 20px 20px 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        scroll-behavior: smooth;
+      }
+
+      .messages-inner {
+        width: 100%;
+        max-width: 820px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .date-divider {
+        align-self: center;
+        font-size: 0.76rem;
+        color: var(--text-muted);
+        padding: 4px 12px;
+        background: rgba(23, 33, 43, 0.85);
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        margin: 4px 0;
+      }
+
+      .msg-row {
+        display: flex;
+        flex-direction: column;
+        max-width: min(86%, 680px);
+      }
+
+      .msg-row.is-bot {
+        align-self: flex-start;
+      }
+
+      .msg-row.is-user {
+        align-self: flex-end;
+      }
+
+      .bubble {
+        padding: 11px 14px 8px;
+        border-radius: 12px;
+        font-size: 0.92rem;
+        line-height: 1.65;
+        word-break: break-word;
+        white-space: pre-wrap;
+        position: relative;
+      }
+
+      .msg-row.is-bot .bubble {
+        background: var(--bg-bubble-in);
+        border: 1px solid var(--border);
+        border-top-right-radius: 4px;
+      }
+
+      .msg-row.is-user .bubble {
+        background: var(--bg-bubble-out);
+        border: 1px solid rgba(147, 197, 253, 0.16);
+        border-top-left-radius: 4px;
+      }
+
+      .bubble.is-locked {
+        border-color: rgba(251, 191, 36, 0.35);
+      }
+
+      .bubble.is-error {
+        border-color: rgba(248, 113, 113, 0.35);
+      }
+
+      .bubble code {
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        background: rgba(14, 22, 33, 0.72);
+        padding: 1px 5px;
+        border-radius: 4px;
+        direction: ltr;
+        display: inline-block;
+        max-width: 100%;
+        overflow-x: auto;
+        vertical-align: middle;
+        color: #bae6fd;
+      }
+
+      .bubble pre {
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+        background: var(--bg-canvas);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 10px 12px;
+        margin: 8px 0 4px;
+        direction: ltr;
+        text-align: left;
+        white-space: pre-wrap;
+        word-break: break-word;
+        max-height: 360px;
+        overflow: auto;
+        color: #e2e8f0;
+      }
+
+      .file-attachment {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        direction: ltr;
+        text-align: left;
+      }
+
+      .file-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.14);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        color: #ffffff;
+      }
+
+      .file-info {
+        min-width: 0;
+      }
+
+      .file-name {
+        font-size: 0.88rem;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .file-size {
+        font-size: 0.74rem;
+        color: rgba(255, 255, 255, 0.75);
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .msg-footer {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 6px;
+        margin-top: 4px;
+        font-size: 0.7rem;
+        color: rgba(203, 213, 225, 0.65);
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Result tabs inside bot bubble */
+      .bubble-tabs {
+        display: flex;
+        gap: 4px;
+        background: var(--bg-canvas);
+        padding: 3px;
+        border-radius: 7px;
+        margin-bottom: 10px;
+        width: fit-content;
+        max-width: 100%;
+        overflow-x: auto;
+      }
+
+      .bubble-tabs button {
+        border: none;
+        background: transparent;
+        color: var(--text-muted);
+        font-size: 0.78rem;
+        font-weight: 600;
+        padding: 5px 10px;
+        border-radius: 5px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .bubble-tabs button.active {
+        background: var(--bg-surface-hover);
+        color: var(--text);
+      }
+
+      /* Telegram Inline Keyboard */
+      .inline-kb {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin-top: 5px;
+      }
+
+      .inline-kb-row {
+        display: flex;
+        gap: 4px;
+      }
+
+      .inline-kb-btn {
+        flex: 1;
+        min-height: 36px;
+        padding: 6px 10px;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        border-radius: 7px;
+        background: var(--kb-bg);
+        color: #eaf2fb;
+        font-size: 0.82rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        text-decoration: none;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        transition: background-color 140ms ease, border-color 140ms ease;
+      }
+
+      .inline-kb-btn:hover {
+        background: var(--kb-hover);
+        border-color: rgba(51, 144, 236, 0.35);
+      }
+
+      .inline-kb-btn.is-active {
+        border-color: rgba(74, 222, 128, 0.45);
+        background: rgba(74, 222, 128, 0.12);
+        color: var(--ok);
+      }
+
+      .inline-kb-btn.is-active-private {
+        border-color: rgba(251, 191, 36, 0.45);
+        background: rgba(251, 191, 36, 0.12);
+        color: var(--warn);
+      }
+
+      /* Composer */
+      .composer-wrap {
+        background: var(--bg-surface);
+        border-top: 1px solid var(--border);
+        padding: 10px 16px;
+        flex-shrink: 0;
+        position: relative;
+      }
+
+      .composer-inner {
+        max-width: 820px;
+        margin: 0 auto;
+        display: flex;
+        align-items: flex-end;
+        gap: 8px;
+      }
+
+      .icon-btn {
+        width: 42px;
+        height: 42px;
+        border-radius: 10px;
+        border: none;
+        background: transparent;
+        color: var(--text-muted);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: background-color 140ms ease, color 140ms ease;
+      }
+
+      .icon-btn:hover:not(:disabled) {
+        background: var(--bg-surface-hover);
+        color: var(--text);
+      }
+
+      .send-btn {
+        width: 42px;
+        height: 42px;
+        border-radius: 10px;
+        border: none;
+        background: var(--accent);
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: background-color 140ms ease;
+      }
+
+      .send-btn:hover:not(:disabled) {
+        background: var(--accent-hover);
+      }
+
+      .send-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .composer-input {
+        flex: 1;
+        min-height: 42px;
+        max-height: 140px;
+        resize: none;
+        background: var(--bg-canvas);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 9px 14px;
+        color: var(--text);
+        font-size: 0.92rem;
+        line-height: 1.45;
+      }
+
+      .composer-input:focus {
+        border-color: var(--accent);
+        outline: none;
+      }
+
+      /* Slash command popover */
+      .cmd-popover {
+        position: absolute;
+        bottom: calc(100% + 6px);
+        right: 16px;
+        width: min(340px, calc(100% - 32px));
+        background: var(--bg-surface);
+        border: 1px solid var(--border-strong);
+        border-radius: 10px;
+        padding: 6px;
+        z-index: 40;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      }
+
+      /* Drop overlay */
+      .drop-overlay {
+        position: absolute;
+        inset: 12px;
+        background: rgba(14, 22, 33, 0.92);
+        border: 2px dashed var(--accent);
+        border-radius: 14px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        z-index: 50;
+        pointer-events: none;
+      }
+
+      .drop-overlay strong {
+        font-size: 1.15rem;
+      }
+
+      .drop-overlay span {
+        font-size: 0.88rem;
+        color: var(--text-muted);
+      }
+
+      /* Toast */
+      .toast {
+        position: fixed;
+        top: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--bg-surface);
+        border: 1px solid var(--border-strong);
+        color: var(--text);
+        padding: 10px 18px;
+        border-radius: 10px;
+        font-size: 0.86rem;
+        font-weight: 600;
+        z-index: 80;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+      }
+
+      .toast.is-err {
+        border-color: rgba(248, 113, 113, 0.5);
+        color: #fecaca;
+      }
+
+      .toast.is-ok {
+        border-color: rgba(74, 222, 128, 0.45);
+        color: #dcfce7;
+      }
+
+      .checks-list {
+        list-style: none;
+        padding: 0;
+        margin: 8px 0 0;
+        font-size: 0.84rem;
+      }
+
+      .checks-list li {
+        padding: 3px 0;
+      }
+
+      .checks-list .ok {
+        color: var(--ok);
+      }
+
+      .checks-list .fail {
+        color: var(--err);
+      }
+
+      /* Backdrop on mobile */
+      .backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.55);
+        z-index: 25;
+      }
+
+      @media (max-width: 900px) {
+        .sidebar {
+          position: fixed;
+          top: 0;
+          right: 0;
+          bottom: 0;
+          transform: translateX(100%);
+          transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+          width: min(340px, 88vw);
+        }
+
+        .sidebar.open {
+          transform: translateX(0);
+        }
+
+        .sidebar-close,
+        .menu-toggle {
+          display: inline-flex;
+        }
+
+        .backdrop.open {
+          display: block;
+        }
+
+        .msg-row {
+          max-width: 94%;
+        }
+
+        .chat-topbar {
+          padding: 0 12px;
+        }
+
+        .messages {
+          padding: 14px 12px 18px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+    <div id="backdrop" class="backdrop"></div>
+
+    <div class="app">
+      <!-- Right Sidebar: Bot Profile & Admin Control Panel -->
+      <aside id="sidebar" class="sidebar" aria-label="لوحة البوت والتحكم">
+        <div class="sidebar-header">
+          <div class="bot-profile">
+            <div class="bot-avatar" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 2L11 13" />
+                <path d="M22 2l-7 20-4-9-9-4 20-7z" />
+              </svg>
+            </div>
+            <div class="bot-identity">
+              <h2 id="sideBotName" class="bot-name">VPN Config Unpacker</h2>
+              <div id="sideBotMeta" class="bot-meta">بوت تيليجرام · جارٍ التحميل</div>
+            </div>
+          </div>
+          <button id="sidebarCloseBtn" type="button" class="sidebar-close" aria-label="إغلاق القائمة">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Bot Mode & Admin Auth -->
+        <section class="sidebar-section">
+          <h3 class="section-title">
+            <span>وضع البوت (تحكم الأدمن)</span>
+            <span id="adminRoleLabel" style="font-weight: 600; color: var(--text-subtle);">زائر</span>
+          </h3>
+
+          <div class="mode-summary">
+            <div>
+              <div id="sideModeLabel" class="mode-label is-public">عام — متاح للجميع</div>
+              <div id="sideModeDesc" class="mode-desc">أي مستخدم يمكنه فك تشفير الملفات والروابط.</div>
+            </div>
+          </div>
+
+          <!-- Admin Setup (first run when ADMIN_PASSCODE env is unset) -->
+          <div id="adminSetupBox" class="hidden">
+            <div class="field">
+              <label for="setupPassInput">تعيين كلمة مرور الأدمن لأول مرة</label>
+              <input
+                id="setupPassInput"
+                type="password"
+                class="input"
+                placeholder="6 أحرف على الأقل"
+                autocomplete="new-password"
+              />
+            </div>
+            <button id="setupAdminBtn" type="button" class="btn btn-primary btn-block">
+              حفظ وتفعيل لوحة الأدمن
+            </button>
+            <div id="setupError" class="inline-error hidden"></div>
+            <p class="helper-text">
+              متغير <span class="mono">ADMIN_PASSCODE</span> غير مضبوط حالياً. أنشئ كلمة مرور مؤقتة لتأمين التحكم في الوضع العام والخاص.
+            </p>
+          </div>
+
+          <!-- Admin Login -->
+          <div id="adminLoginBox" class="hidden">
+            <div class="field">
+              <label for="loginPassInput">كلمة مرور الأدمن</label>
+              <input
+                id="loginPassInput"
+                type="password"
+                class="input"
+                placeholder="أدخل كلمة مرور الأدمن"
+                autocomplete="current-password"
+              />
+            </div>
+            <button id="loginAdminBtn" type="button" class="btn btn-primary btn-block">
+              تسجيل دخول الأدمن
+            </button>
+            <div id="loginError" class="inline-error hidden"></div>
+            <p class="helper-text">
+              فقط الأدمن يملك صلاحية تحويل البوت بين الوضع العام والخاص وإدارة المستخدمين.
+            </p>
+          </div>
+
+          <!-- Admin Controls (authenticated) -->
+          <div id="adminControlsBox" class="hidden">
+            <div class="segmented" role="group" aria-label="تبديل وضع البوت">
+              <button id="modePublicBtn" type="button" class="active-public">عام</button>
+              <button id="modePrivateBtn" type="button">خاص</button>
+            </div>
+
+            <div class="switch-row">
+              <span>معاينة كمستخدم عادي</span>
+              <button id="previewUserBtn" type="button" class="switch-btn">متوقف</button>
+            </div>
+
+            <div style="margin-top: 14px;">
+              <label style="display:block;font-size:0.78rem;color:var(--text-muted);margin-bottom:6px;">
+                المستخدمون المصرّح لهم في الوضع الخاص
+              </label>
+              <div class="input-row">
+                <input
+                  id="allowUserInput"
+                  type="text"
+                  inputmode="numeric"
+                  class="input mono"
+                  placeholder="آيدي تيليجرام (مثال: 123456789)"
+                  dir="ltr"
+                />
+                <button id="allowUserBtn" type="button" class="btn btn-secondary">إضافة</button>
+              </div>
+              <div id="allowMsg" class="inline-ok hidden"></div>
+              <ul id="allowedList" class="allowed-list"></ul>
+              <p id="allowedEmpty" class="helper-text">لا يوجد مستخدمون مضافون حالياً.</p>
+            </div>
+
+            <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);">
+              <label for="broadcastInput" style="display:block;font-size:0.78rem;color:var(--text-muted);margin-bottom:6px;">
+                رسالة جماعية لمستخدمي تيليجرام
+              </label>
+              <textarea
+                id="broadcastInput"
+                class="textarea-sm"
+                rows="2"
+                placeholder="اكتب نص الإشعار..."
+              ></textarea>
+              <div style="display:flex;gap:8px;margin-top:8px;">
+                <button id="broadcastBtn" type="button" class="btn btn-primary" style="flex:1;">
+                  إرسال للجميع
+                </button>
+                <button id="logoutAdminBtn" type="button" class="btn btn-danger">خروج</button>
+              </div>
+              <div id="broadcastMsg" class="helper-text"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Stats -->
+        <section class="sidebar-section">
+          <h3 class="section-title">إحصائيات التشغيل</h3>
+          <div class="stats-grid">
+            <div class="stat-cell">
+              <span id="statFiles" class="stat-val">0</span>
+              <span class="stat-lbl">ملفات</span>
+            </div>
+            <div class="stat-cell">
+              <span id="statTexts" class="stat-val">0</span>
+              <span class="stat-lbl">نصوص</span>
+            </div>
+            <div class="stat-cell">
+              <span id="statUsers" class="stat-val">0</span>
+              <span class="stat-lbl">مستخدمون</span>
+            </div>
+            <div class="stat-cell">
+              <span id="statFails" class="stat-val">0</span>
+              <span class="stat-lbl">فشل</span>
+            </div>
+          </div>
+          <p id="tgConnectionNote" class="helper-text"></p>
+        </section>
+
+        <!-- Quick Bot Commands -->
+        <section class="sidebar-section" style="border-bottom: none; flex: 1;">
+          <h3 class="section-title">أوامر البوت السريعة</h3>
+          <div class="cmd-list">
+            <button type="button" class="cmd-item" data-cmd="/start">
+              <span class="cmd-desc">رسالة الترحيب والصيغ المدعومة</span>
+              <span class="cmd-name">/start</span>
+            </button>
+            <button type="button" class="cmd-item" data-cmd="/panel">
+              <span class="cmd-desc">لوحة تحكم الأدمن داخل الدردشة</span>
+              <span class="cmd-name">/panel</span>
+            </button>
+            <button type="button" class="cmd-item" data-cmd="/public">
+              <span class="cmd-desc">تحويل البوت إلى عام</span>
+              <span class="cmd-name">/public</span>
+            </button>
+            <button type="button" class="cmd-item" data-cmd="/private">
+              <span class="cmd-desc">تحويل البوت إلى خاص</span>
+              <span class="cmd-name">/private</span>
+            </button>
+            <button type="button" class="cmd-item" data-cmd="/users">
+              <span class="cmd-desc">عرض المسموح لهم بالوضع الخاص</span>
+              <span class="cmd-name">/users</span>
+            </button>
+            <button type="button" class="cmd-item" data-cmd="/stats">
+              <span class="cmd-desc">ملخّص الإحصائيات</span>
+              <span class="cmd-name">/stats</span>
+            </button>
+            <button type="button" class="cmd-item" data-cmd="/selftest">
+              <span class="cmd-desc">اختبار التحقّق الذاتي</span>
+              <span class="cmd-name">/selftest</span>
+            </button>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Main Telegram Chat Pane -->
+      <main class="chat-pane" id="chatPane">
+        <div id="dropOverlay" class="drop-overlay hidden">
+          <strong>أفلت ملف الإعداد هنا لإرساله للبوت</strong>
+          <span>يدعم .ehi · .ehil · .hc · .ssc · .nm · .dark · .npvt · .hat · .sip · .tls · .wyr · .7net · .nur · .maya · .bdnet وأي صيغة جديدة تلقائياً</span>
+        </div>
+
+        <header class="chat-topbar">
+          <div class="chat-topbar-info">
+            <button id="menuToggleBtn" type="button" class="menu-toggle" aria-label="فتح لوحة البوت">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 6h18M3 12h18M3 18h18" />
+              </svg>
+            </button>
+            <div class="topbar-title-wrap">
+              <h1 id="topBotName" class="topbar-title">VPN Config Unpacker</h1>
+              <div class="topbar-subtitle">
+                <span id="topModeText" class="mode-public-text">عام</span>
+                <span aria-hidden="true"> · </span>
+                <span id="topSubDetail">بوت فك تشفير الإعدادات</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="topbar-actions">
+            <a
+              id="channelLink"
+              href="https://t.me/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-secondary hidden"
+            >
+              القناة
+            </a>
+            <button id="openPanelBtn" type="button" class="btn btn-primary">لوحة التحكم</button>
+          </div>
+        </header>
+
+        <section id="messages" class="messages" aria-label="محادثة البوت">
+          <div id="messagesInner" class="messages-inner">
+            <div class="date-divider">اليوم</div>
+          </div>
+        </section>
+
+        <footer class="composer-wrap">
+          <div id="cmdPopover" class="cmd-popover hidden" role="menu">
+            <button type="button" class="cmd-item" data-cmd="/start">
+              <span class="cmd-desc">بدء المحادثة</span>
+              <span class="cmd-name">/start</span>
+            </button>
+            <button type="button" class="cmd-item" data-cmd="/panel">
+              <span class="cmd-desc">لوحة الأدمن</span>
+              <span class="cmd-name">/panel</span>
+            </button>
+            <button type="button" class="cmd-item" data-cmd="/public">
+              <span class="cmd-desc">تحويل لعام</span>
+              <span class="cmd-name">/public</span>
+            </button>
+            <button type="button" class="cmd-item" data-cmd="/private">
+              <span class="cmd-desc">تحويل لخاص</span>
+              <span class="cmd-name">/private</span>
+            </button>
+            <button type="button" class="cmd-item" data-cmd="/users">
+              <span class="cmd-desc">المسموح لهم</span>
+              <span class="cmd-name">/users</span>
+            </button>
+            <button type="button" class="cmd-item" data-cmd="/stats">
+              <span class="cmd-desc">الإحصائيات</span>
+              <span class="cmd-name">/stats</span>
+            </button>
+            <button type="button" class="cmd-item" data-cmd="/selftest">
+              <span class="cmd-desc">اختبار ذاتي</span>
+              <span class="cmd-name">/selftest</span>
+            </button>
+          </div>
+
+          <input id="fileInput" type="file" class="hidden" />
+          <div class="composer-inner">
+            <button
+              id="attachBtn"
+              type="button"
+              class="icon-btn"
+              title="إرفاق ملف إعداد"
+              aria-label="إرفاق ملف إعداد"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+              </svg>
+            </button>
+
+            <button
+              id="cmdMenuBtn"
+              type="button"
+              class="icon-btn mono"
+              title="الأوامر"
+              aria-label="قائمة أوامر البوت"
+              style="font-weight: 700; font-size: 1rem;"
+            >
+              /
+            </button>
+
+            <textarea
+              id="composerInput"
+              class="composer-input"
+              rows="1"
+              placeholder="اكتب أمراً مثل /panel أو الصق رابطاً مشفّراً..."
+              aria-label="رسالة أو رابط للبوت"
+            ></textarea>
+
+            <button id="sendBtn" type="button" class="send-btn" title="إرسال" aria-label="إرسال">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform: scaleX(-1);">
+                <path d="M22 2L11 13" />
+                <path d="M22 2l-7 20-4-9-9-4 20-7z" />
+              </svg>
+            </button>
+          </div>
+        </footer>
+      </main>
+    </div>
+
+    <script>
+      // Session state (Bearer token strictly held in memory, never localStorage/sessionStorage)
+      let adminToken = null;
+      let isAdmin = false;
+      let needsSetup = false;
+      let previewAsRegularUser = false;
+      let currentMode = 'public';
+      let maxFileMb = 8;
+      let telegramConnected = false;
+      let botUsername = null;
+      let botFirstName = null;
+      let allowedUsers = [];
+      let knownUsers = [];
+      let currentStats = { files: 0, texts: 0, fails: 0, users: 0 };
+      let busy = false;
+      let toastTimer = null;
+
+      // DOM elements
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('backdrop');
+      const menuToggleBtn = document.getElementById('menuToggleBtn');
+      const sidebarCloseBtn = document.getElementById('sidebarCloseBtn');
+      const sideBotName = document.getElementById('sideBotName');
+      const sideBotMeta = document.getElementById('sideBotMeta');
+      const topBotName = document.getElementById('topBotName');
+      const topModeText = document.getElementById('topModeText');
+      const topSubDetail = document.getElementById('topSubDetail');
+      const channelLink = document.getElementById('channelLink');
+      const openPanelBtn = document.getElementById('openPanelBtn');
+      const sideModeLabel = document.getElementById('sideModeLabel');
+      const sideModeDesc = document.getElementById('sideModeDesc');
+      const adminRoleLabel = document.getElementById('adminRoleLabel');
+      const adminSetupBox = document.getElementById('adminSetupBox');
+      const adminLoginBox = document.getElementById('adminLoginBox');
+      const adminControlsBox = document.getElementById('adminControlsBox');
+      const setupPassInput = document.getElementById('setupPassInput');
+      const setupAdminBtn = document.getElementById('setupAdminBtn');
+      const setupError = document.getElementById('setupError');
+      const loginPassInput = document.getElementById('loginPassInput');
+      const loginAdminBtn = document.getElementById('loginAdminBtn');
+      const loginError = document.getElementById('loginError');
+      const modePublicBtn = document.getElementById('modePublicBtn');
+      const modePrivateBtn = document.getElementById('modePrivateBtn');
+      const previewUserBtn = document.getElementById('previewUserBtn');
+      const allowUserInput = document.getElementById('allowUserInput');
+      const allowUserBtn = document.getElementById('allowUserBtn');
+      const allowMsg = document.getElementById('allowMsg');
+      const allowedList = document.getElementById('allowedList');
+      const allowedEmpty = document.getElementById('allowedEmpty');
+      const broadcastInput = document.getElementById('broadcastInput');
+      const broadcastBtn = document.getElementById('broadcastBtn');
+      const broadcastMsg = document.getElementById('broadcastMsg');
+      const logoutAdminBtn = document.getElementById('logoutAdminBtn');
+      const statFiles = document.getElementById('statFiles');
+      const statTexts = document.getElementById('statTexts');
+      const statUsers = document.getElementById('statUsers');
+      const statFails = document.getElementById('statFails');
+      const tgConnectionNote = document.getElementById('tgConnectionNote');
+      const messages = document.getElementById('messages');
+      const messagesInner = document.getElementById('messagesInner');
+      const fileInput = document.getElementById('fileInput');
+      const attachBtn = document.getElementById('attachBtn');
+      const cmdMenuBtn = document.getElementById('cmdMenuBtn');
+      const cmdPopover = document.getElementById('cmdPopover');
+      const composerInput = document.getElementById('composerInput');
+      const sendBtn = document.getElementById('sendBtn');
+      const chatPane = document.getElementById('chatPane');
+      const dropOverlay = document.getElementById('dropOverlay');
+      const toastEl = document.getElementById('toast');
+
+      function showToast(text, kind = 'info') {
+        clearTimeout(toastTimer);
+        toastEl.textContent = text;
+        toastEl.className = 'toast';
+        if (kind === 'err') toastEl.classList.add('is-err');
+        if (kind === 'ok') toastEl.classList.add('is-ok');
+        toastTimer = setTimeout(() => {
+          toastEl.classList.add('hidden');
+        }, 3000);
+      }
+
+      function nowTimeStr() {
+        return new Date().toLocaleTimeString('ar-EG', {
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+        });
+      }
+
+      function formatBytes(bytes) {
+        if (bytes < 1024) return `${bytes} B`;
+        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+      }
+
+      function sanitizeSafeUrl(raw) {
+        if (!raw) return '';
+        try {
+          const u = new URL(String(raw));
+          if (u.protocol === 'https:' || u.protocol === 'http:') return u.toString();
+        } catch {
+          return '';
+        }
+        return '';
+      }
+
+      function scrollToBottom() {
+        messages.scrollTop = messages.scrollHeight;
+      }
+
+      function downloadFile(filename, content, type = 'application/json') {
+        const blob = new Blob([content], { type });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      // Safe subset parser for Telegram HTML (<b>, <code>, <pre>) — never uses innerHTML
+      function appendSafeTelegramHtml(target, html) {
+        const allowed = /^(\/?(b|code|pre))$/;
+        const stack = [target];
+        const parts = String(html || '').split(/(<\/?(?:b|code|pre)>)/g);
+        for (const part of parts) {
+          const m = /^<(\/?)(b|code|pre)>$/.exec(part);
+          if (m && allowed.test(m[1] + m[2])) {
+            if (m[1]) {
+              if (stack.length > 1) stack.pop();
+            } else {
+              const el = document.createElement(m[2]);
+              stack[stack.length - 1].appendChild(el);
+              stack.push(el);
+            }
+          } else if (part) {
+            const unescaped = part
+              .replace(/&lt;/g, '<')
+              .replace(/&gt;/g, '>')
+              .replace(/&quot;/g, '"')
+              .replace(/&amp;/g, '&');
+            stack[stack.length - 1].appendChild(document.createTextNode(unescaped));
+          }
+        }
+      }
+
+      function buildInlineKeyboard(rows) {
+        if (!rows || !rows.length) return null;
+        const wrap = document.createElement('div');
+        wrap.className = 'inline-kb';
+        for (const row of rows) {
+          const rowEl = document.createElement('div');
+          rowEl.className = 'inline-kb-row';
+          for (const btn of row) {
+            if (btn.url) {
+              const safeUrl = sanitizeSafeUrl(btn.url);
+              if (!safeUrl) continue;
+              const a = document.createElement('a');
+              a.className = 'inline-kb-btn';
+              a.href = safeUrl;
+              a.target = '_blank';
+              a.rel = 'noopener noreferrer';
+              a.textContent = btn.label;
+              rowEl.appendChild(a);
+            } else {
+              const el = document.createElement('button');
+              el.type = 'button';
+              el.className = 'inline-kb-btn';
+              if (btn.activePublic) el.classList.add('is-active');
+              if (btn.activePrivate) el.classList.add('is-active-private');
+              el.textContent = btn.label;
+              if (typeof btn.onClick === 'function') {
+                el.addEventListener('click', btn.onClick);
+              }
+              rowEl.appendChild(el);
+            }
+          }
+          if (rowEl.children.length) wrap.appendChild(rowEl);
+        }
+        return wrap.children.length ? wrap : null;
+      }
+
+      function addUserMessage({ text, file }) {
+        const row = document.createElement('div');
+        row.className = 'msg-row is-user';
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble';
+
+        if (file) {
+          const wrap = document.createElement('div');
+          wrap.className = 'file-attachment';
+          const icon = document.createElement('div');
+          icon.className = 'file-icon';
+          const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          svg.setAttribute('width', '20');
+          svg.setAttribute('height', '20');
+          svg.setAttribute('viewBox', '0 0 24 24');
+          svg.setAttribute('fill', 'none');
+          svg.setAttribute('stroke', 'currentColor');
+          svg.setAttribute('stroke-width', '2');
+          const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          p.setAttribute('d', 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z');
+          const pl = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+          pl.setAttribute('points', '14 2 14 8 20 8');
+          svg.appendChild(p);
+          svg.appendChild(pl);
+          icon.appendChild(svg);
+
+          const info = document.createElement('div');
+          info.className = 'file-info';
+          const name = document.createElement('div');
+          name.className = 'file-name';
+          name.textContent = file.name;
+          const size = document.createElement('div');
+          size.className = 'file-size';
+          size.textContent = formatBytes(file.size);
+          info.appendChild(name);
+          info.appendChild(size);
+
+          wrap.appendChild(icon);
+          wrap.appendChild(info);
+          bubble.appendChild(wrap);
+        } else {
+          bubble.textContent = text;
+          if (/^(\/|nm-|darktunnel:\/\/|ssc:\/\/|vless:\/\/|vmess:\/\/|trojan:\/\/|ss:\/\/)/i.test(text || '')) {
+            bubble.dir = 'ltr';
+            bubble.style.textAlign = 'left';
+          }
+        }
+
+        const footer = document.createElement('div');
+        footer.className = 'msg-footer';
+        footer.textContent = nowTimeStr();
+        bubble.appendChild(footer);
+
+        row.appendChild(bubble);
+        messagesInner.appendChild(row);
+        scrollToBottom();
+        return row;
+      }
+
+      function addBotMessage({ html, text, variant, keyboardRows, customContent }) {
+        const row = document.createElement('div');
+        row.className = 'msg-row is-bot';
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble';
+        if (variant === 'locked') bubble.classList.add('is-locked');
+        if (variant === 'error') bubble.classList.add('is-error');
+
+        if (customContent) {
+          bubble.appendChild(customContent);
+        } else if (html) {
+          appendSafeTelegramHtml(bubble, html);
+        } else if (text) {
+          bubble.textContent = text;
+        }
+
+        const footer = document.createElement('div');
+        footer.className = 'msg-footer';
+        footer.textContent = nowTimeStr();
+        bubble.appendChild(footer);
+
+        row.appendChild(bubble);
+        const kb = buildInlineKeyboard(keyboardRows);
+        if (kb) row.appendChild(kb);
+        messagesInner.appendChild(row);
+        scrollToBottom();
+        return { row, bubble };
+      }
+
+      function addLoadingBotMessage(label = 'جارٍ فك تشفير الملف…') {
+        return addBotMessage({ text: `⏳ ${label}` });
+      }
+
+      function updateBotBubbleContent(msgObj, { html, text, variant, keyboardRows, customContent }) {
+        const bubble = msgObj.bubble;
+        bubble.replaceChildren();
+        bubble.className = 'bubble';
+        if (variant === 'locked') bubble.classList.add('is-locked');
+        if (variant === 'error') bubble.classList.add('is-error');
+
+        if (customContent) {
+          bubble.appendChild(customContent);
+        } else if (html) {
+          appendSafeTelegramHtml(bubble, html);
+        } else {
+          bubble.textContent = text || '';
+        }
+        const footer = document.createElement('div');
+        footer.className = 'msg-footer';
+        footer.textContent = nowTimeStr();
+        bubble.appendChild(footer);
+
+        const oldKb = msgObj.row.querySelector('.inline-kb');
+        if (oldKb) oldKb.remove();
+        const kb = buildInlineKeyboard(keyboardRows);
+        if (kb) msgObj.row.appendChild(kb);
+        scrollToBottom();
+      }
+
+      function renderAnalysisBubble(msgObj, data) {
+        const container = document.createElement('div');
+
+        const tabs = document.createElement('div');
+        tabs.className = 'bubble-tabs';
+
+        const tabSummary = document.createElement('button');
+        tabSummary.type = 'button';
+        tabSummary.className = 'active';
+        tabSummary.textContent = 'الملخّص';
+
+        const tabJson = document.createElement('button');
+        tabJson.type = 'button';
+        tabJson.textContent = 'JSON الكامل';
+
+        const final = data.summary?.final;
+        const hasReady = Boolean(final && final.configs && final.configs.length);
+        const tabReady = document.createElement('button');
+        tabReady.type = 'button';
+        tabReady.textContent = 'إعداد Xray';
+        if (!hasReady) tabReady.classList.add('hidden');
+
+        tabs.appendChild(tabSummary);
+        tabs.appendChild(tabJson);
+        tabs.appendChild(tabReady);
+
+        const summaryBox = document.createElement('div');
+        appendSafeTelegramHtml(summaryBox, data.html || data.plain || '');
+
+        const jsonBox = document.createElement('pre');
+        jsonBox.className = 'hidden';
+        const jsonText = data.analysis?.json_text || JSON.stringify(data.analysis?.findings || {}, null, 2);
+        jsonBox.textContent = jsonText;
+
+        const readyBox = document.createElement('pre');
+        readyBox.className = 'hidden';
+        if (hasReady) {
+          readyBox.textContent = JSON.stringify(
+            {
+              configs: final.configs,
+              links: final.links || [],
+              notes: final.notes || [],
+              xray: final.xray || null,
+            },
+            null,
+            2
+          );
+        }
+
+        function activateTab(which) {
+          [tabSummary, tabJson, tabReady].forEach((b) => b.classList.remove('active'));
+          [summaryBox, jsonBox, readyBox].forEach((el) => el.classList.add('hidden'));
+          if (which === 'summary') {
+            tabSummary.classList.add('active');
+            summaryBox.classList.remove('hidden');
+          } else if (which === 'json') {
+            tabJson.classList.add('active');
+            jsonBox.classList.remove('hidden');
+          } else {
+            tabReady.classList.add('active');
+            readyBox.classList.remove('hidden');
+          }
+        }
+
+        tabSummary.addEventListener('click', () => activateTab('summary'));
+        tabJson.addEventListener('click', () => activateTab('json'));
+        tabReady.addEventListener('click', () => activateTab('ready'));
+
+        container.appendChild(tabs);
+        container.appendChild(summaryBox);
+        container.appendChild(jsonBox);
+        container.appendChild(readyBox);
+
+        const kbRows = [];
+        const dlRow = [
+          {
+            label: '📥 تحميل JSON',
+            onClick: () => downloadFile(`${data.baseName}-decrypted.json`, jsonText),
+          },
+        ];
+        if (hasReady) {
+          dlRow.push({
+            label: '⚡ إعداد Xray',
+            onClick: () =>
+              downloadFile(
+                `${data.baseName}-ready.json`,
+                JSON.stringify(
+                  {
+                    configs: final.configs,
+                    links: final.links || [],
+                    notes: final.notes || [],
+                    xray: final.xray || null,
+                  },
+                  null,
+                  2
+                )
+              ),
+          });
+        }
+        kbRows.push(dlRow);
+
+        const utilRow = [
+          {
+            label: '📋 نسخ الملخّص',
+            onClick: async () => {
+              try {
+                await navigator.clipboard.writeText(data.plain || jsonText);
+                showToast('تم نسخ الملخّص.', 'ok');
+              } catch {
+                showToast('تعذّر النسخ التلقائي.', 'err');
+              }
+            },
+          },
+        ];
+        if (hasReady && final.links && final.links.length) {
+          utilRow.push({
+            label: '🔗 تحميل الروابط (.txt)',
+            onClick: () =>
+              downloadFile(
+                `${data.baseName}-links.txt`,
+                final.links.join('\n') + '\n',
+                'text/plain;charset=utf-8'
+              ),
+          });
+        }
+        kbRows.push(utilRow);
+
+        updateBotBubbleContent(msgObj, {
+          customContent: container,
+          keyboardRows: kbRows,
+        });
+      }
+
+      // Network helpers
+      async function apiFetch(url, options = {}, includeAuth = true) {
+        const headers = new Headers(options.headers || {});
+        if (!headers.has('Accept')) headers.set('Accept', 'application/json');
+        if (includeAuth && adminToken) {
+          headers.set('Authorization', `Bearer ${adminToken}`);
+        }
+        const res = await fetch(url, {
+          credentials: 'same-origin',
+          ...options,
+          headers,
+        });
+        const text = await res.text();
+        let data = null;
+        try {
+          data = text ? JSON.parse(text) : {};
+        } catch {
+          throw new Error(`استجابة غير صالحة من السيرفر (${res.status}).`);
+        }
+        if (!res.ok) {
+          const err = new Error(data?.error || `فشل الطلب (${res.status}).`);
+          err.status = res.status;
+          err.data = data;
+          throw err;
+        }
+        return data;
+      }
+
+      function bytesToBase64(bytes) {
+        const chunkSize = 0x4000;
+        let binary = '';
+        for (let i = 0; i < bytes.length; i += chunkSize) {
+          binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+        }
+        return btoa(binary);
+      }
+
+      // UI Sync
+      function renderAllowedList() {
+        allowedList.replaceChildren();
+        allowedEmpty.classList.toggle('hidden', allowedUsers.length > 0);
+        for (const uid of allowedUsers) {
+          const li = document.createElement('li');
+          li.className = 'allowed-item';
+          const span = document.createElement('span');
+          span.className = 'mono';
+          span.textContent = String(uid);
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'remove-id-btn';
+          del.textContent = 'حذف';
+          del.addEventListener('click', () => handleRemoveAllowed(uid));
+          li.appendChild(span);
+          li.appendChild(del);
+          allowedList.appendChild(li);
+        }
+      }
+
+      function renderUI() {
+        const displayName = botFirstName || 'VPN Config Unpacker';
+        sideBotName.textContent = displayName;
+        topBotName.textContent = displayName;
+
+        const modeAr = currentMode === 'public' ? 'عام' : 'خاص';
+        sideBotMeta.textContent = botUsername
+          ? `@${botUsername} · ${modeAr}`
+          : telegramConnected
+            ? `تيليجرام متصل · ${modeAr}`
+            : `واجهة البوت · ${modeAr}`;
+
+        topModeText.textContent = currentMode === 'public' ? 'عام' : 'خاص';
+        topModeText.className = currentMode === 'public' ? 'mode-public-text' : 'mode-private-text';
+        topSubDetail.textContent = previewAsRegularUser && isAdmin
+          ? 'معاينة كمستخدم عادي'
+          : botUsername
+            ? `@${botUsername}`
+            : 'بوت فك تشفير الإعدادات';
+
+        sideModeLabel.textContent =
+          currentMode === 'public' ? 'عام — متاح للجميع' : 'خاص — مقفول على الأدمن والمصرّح لهم';
+        sideModeLabel.className = `mode-label ${currentMode === 'public' ? 'is-public' : 'is-private'}`;
+        sideModeDesc.textContent =
+          currentMode === 'public'
+            ? 'أي مستخدم يمكنه إرسال الملفات والروابط للبوت.'
+            : `مقفل حالياً. المصرّح لهم عبر تيليجرام: ${allowedUsers.length || 0} مستخدم غير الأدمن.`;
+
+        adminRoleLabel.textContent = isAdmin ? 'أدمن' : 'زائر';
+        adminRoleLabel.style.color = isAdmin ? 'var(--ok)' : 'var(--text-subtle)';
+
+        adminSetupBox.classList.toggle('hidden', isAdmin || !needsSetup);
+        adminLoginBox.classList.toggle('hidden', isAdmin || needsSetup);
+        adminControlsBox.classList.toggle('hidden', !isAdmin);
+
+        modePublicBtn.className = currentMode === 'public' ? 'active-public' : '';
+        modePrivateBtn.className = currentMode === 'private' ? 'active-private' : '';
+
+        previewUserBtn.textContent = previewAsRegularUser ? 'مفعّل' : 'متوقف';
+        previewUserBtn.classList.toggle('is-on', previewAsRegularUser);
+
+        statFiles.textContent = String(currentStats.files || 0);
+        statTexts.textContent = String(currentStats.texts || 0);
+        statUsers.textContent = String(currentStats.users || 0);
+        statFails.textContent = String(currentStats.fails || 0);
+
+        tgConnectionNote.textContent = telegramConnected
+          ? 'البوت متصل مباشرة بتيليجرام — أي تغيير بين عام وخاص يطبّق فوراً.'
+          : 'ملاحظة: أضف BOT_TOKEN و ADMIN_IDS في الإعدادات لربط البوت مباشرةً بتيليجرام.';
+
+        renderAllowedList();
+      }
+
+      function applyAdminSnapshot(state) {
+        if (!state) return;
+        currentMode = state.mode || currentMode;
+        if (Array.isArray(state.allowed)) allowedUsers = state.allowed;
+        if (Array.isArray(state.knownUsers)) knownUsers = state.knownUsers;
+        if (state.stats) currentStats = state.stats;
+        if (typeof state.telegramConnected === 'boolean') telegramConnected = state.telegramConnected;
+        if (state.botUsername !== undefined) botUsername = state.botUsername;
+        if (state.botFirstName !== undefined) botFirstName = state.botFirstName;
+        if (state.maxFileMb) maxFileMb = Number(state.maxFileMb);
+        const safeChannel = sanitizeSafeUrl(state.channelUrl);
+        if (safeChannel) {
+          channelLink.href = safeChannel;
+          channelLink.classList.remove('hidden');
+        }
+        renderUI();
+      }
+
+      async function refreshStatus() {
+        try {
+          const [health, adminStatus] = await Promise.all([
+            apiFetch('./api/health', {}, false),
+            apiFetch('./api/admin/status', {}, true),
+          ]);
+          if (health) {
+            currentMode = health.mode || currentMode;
+            maxFileMb = Number(health.maxFileMb) || maxFileMb;
+            telegramConnected = Boolean(health.telegramConfigured);
+            botUsername = health.botUsername || null;
+            botFirstName = health.botFirstName || null;
+            if (health.stats) currentStats = health.stats;
+            const safeChannel = sanitizeSafeUrl(health.channelUrl);
+            if (safeChannel) {
+              channelLink.href = safeChannel;
+              channelLink.classList.remove('hidden');
+            }
+          }
+          if (adminStatus) {
+            needsSetup = Boolean(adminStatus.needsSetup);
+            isAdmin = Boolean(adminStatus.authenticated);
+            if (!isAdmin) {
+              adminToken = null;
+              previewAsRegularUser = false;
+            }
+            if (adminStatus.state) applyAdminSnapshot(adminStatus.state);
+          }
+          renderUI();
+        } catch {
+          // Keep current state silently if offline
+        }
+      }
+
+      // Admin actions
+      async function handleAdminSetup() {
+        setupError.classList.add('hidden');
+        const passcode = setupPassInput.value.trim();
+        if (passcode.length < 6) {
+          setupError.textContent = 'كلمة المرور يجب أن تكون 6 أحرف على الأقل.';
+          setupError.classList.remove('hidden');
+          return;
+        }
+        setupAdminBtn.disabled = true;
+        try {
+          const data = await apiFetch(
+            './api/admin/setup',
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ passcode }),
+            },
+            false
+          );
+          adminToken = data.token;
+          isAdmin = true;
+          needsSetup = false;
+          setupPassInput.value = '';
+          applyAdminSnapshot(data.state);
+          showToast('تم تفعيل حساب الأدمن بنجاح.', 'ok');
+          renderPanelMessage();
+        } catch (err) {
+          setupError.textContent = err.message;
+          setupError.classList.remove('hidden');
+        } finally {
+          setupAdminBtn.disabled = false;
+        }
+      }
+
+      async function handleAdminLogin() {
+        loginError.classList.add('hidden');
+        const passcode = loginPassInput.value;
+        if (!passcode) {
+          loginError.textContent = 'أدخل كلمة مرور الأدمن.';
+          loginError.classList.remove('hidden');
+          return;
+        }
+        loginAdminBtn.disabled = true;
+        try {
+          const data = await apiFetch(
+            './api/admin/login',
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ passcode }),
+            },
+            false
+          );
+          adminToken = data.token;
+          isAdmin = true;
+          loginPassInput.value = '';
+          applyAdminSnapshot(data.state);
+          showToast('تم تسجيل الدخول كأدمن.', 'ok');
+          renderPanelMessage();
+        } catch (err) {
+          loginError.textContent = err.message;
+          loginError.classList.remove('hidden');
+        } finally {
+          loginAdminBtn.disabled = false;
+        }
+      }
+
+      async function handleAdminLogout() {
+        try {
+          await apiFetch('./api/admin/logout', { method: 'POST' }, true);
+        } catch {
+          // ignore
+        }
+        adminToken = null;
+        isAdmin = false;
+        previewAsRegularUser = false;
+        allowedUsers = [];
+        knownUsers = [];
+        renderUI();
+        showToast('تم تسجيل خروج الأدمن.');
+      }
+
+      async function handleSetMode(mode) {
+        if (!isAdmin || !adminToken) {
+          showToast('هذا الإجراء للأدمن فقط — سجّل الدخول أولاً.', 'err');
+          openSidebar();
+          return;
+        }
+        modePublicBtn.disabled = true;
+        modePrivateBtn.disabled = true;
+        try {
+          const data = await apiFetch('./api/admin/mode', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ mode }),
+          });
+          applyAdminSnapshot(data.state);
+          const msg =
+            mode === 'public'
+              ? '🌐 تمام — البوت الآن <b>عام</b>، أي مستخدم يمكنه استخدامه.'
+              : `🔒 تمام — البوت الآن <b>خاص</b>: متاح للأدمن والمصرّح لهم فقط (${allowedUsers.length}).`;
+          showToast(mode === 'public' ? 'تم تحويل البوت إلى عام.' : 'تم تحويل البوت إلى خاص.', 'ok');
+          addBotMessage({
+            html: msg,
+            keyboardRows: buildPanelKeyboardRows(),
+          });
+        } catch (err) {
+          showToast(err.message, 'err');
+        } finally {
+          modePublicBtn.disabled = false;
+          modePrivateBtn.disabled = false;
+        }
+      }
+
+      async function handleAddAllowed(rawId) {
+        allowMsg.classList.add('hidden');
+        if (!isAdmin) {
+          showToast('للأدمن فقط.', 'err');
+          return;
+        }
+        const cleaned = String(rawId || allowUserInput.value).trim();
+        if (!/^\d{1,20}$/.test(cleaned)) {
+          allowMsg.textContent = 'أدخل آيدي رقمي صحيح.';
+          allowMsg.className = 'inline-error';
+          allowMsg.classList.remove('hidden');
+          return;
+        }
+        allowUserBtn.disabled = true;
+        try {
+          const data = await apiFetch('./api/admin/allowed', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ userId: cleaned }),
+          });
+          allowUserInput.value = '';
+          applyAdminSnapshot(data.state);
+          allowMsg.textContent = `تم إضافة ${cleaned}`;
+          allowMsg.className = 'inline-ok';
+          allowMsg.classList.remove('hidden');
+          addBotMessage({ html: `✅ تم إضافة المستخدم <code>${cleaned}</code> لقائمة المصرّح لهم.` });
+        } catch (err) {
+          allowMsg.textContent = err.message;
+          allowMsg.className = 'inline-error';
+          allowMsg.classList.remove('hidden');
+        } finally {
+          allowUserBtn.disabled = false;
+        }
+      }
+
+      async function handleRemoveAllowed(uid) {
+        if (!isAdmin) {
+          showToast('للأدمن فقط.', 'err');
+          return;
+        }
+        try {
+          const data = await apiFetch(`./api/admin/allowed/${encodeURIComponent(String(uid))}`, {
+            method: 'DELETE',
+          });
+          applyAdminSnapshot(data.state);
+          showToast(`تم حذف ${uid}.`, 'ok');
+          addBotMessage({ html: `🚫 تم إزالة المستخدم <code>${uid}</code> من القائمة.` });
+        } catch (err) {
+          showToast(err.message, 'err');
+        }
+      }
+
+      async function handleBroadcast() {
+        const msg = broadcastInput.value.trim();
+        if (!msg) {
+          broadcastMsg.textContent = 'اكتب نص الرسالة أولاً.';
+          broadcastMsg.style.color = 'var(--err)';
+          return;
+        }
+        broadcastBtn.disabled = true;
+        broadcastMsg.textContent = 'جارٍ الإرسال...';
+        broadcastMsg.style.color = 'var(--text-muted)';
+        try {
+          const data = await apiFetch('./api/admin/broadcast', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: msg }),
+          });
+          if (!data.telegramConnected) {
+            broadcastMsg.textContent = 'تيليجرام غير متصل حالياً (أضف BOT_TOKEN للإرسال الفعلي).';
+            broadcastMsg.style.color = 'var(--warn)';
+          } else {
+            broadcastMsg.textContent = `وصلت إلى ${data.sent} — فشل ${data.failed} (الإجمالي ${data.total}).`;
+            broadcastMsg.style.color = 'var(--ok)';
+            broadcastInput.value = '';
+          }
+        } catch (err) {
+          broadcastMsg.textContent = err.message;
+          broadcastMsg.style.color = 'var(--err)';
+        } finally {
+          broadcastBtn.disabled = false;
+        }
+      }
+
+      // Bot chat command builders
+      function buildPanelKeyboardRows() {
+        return [
+          [
+            {
+              label: currentMode === 'public' ? '🌐 عام ✅' : '🌐 تحويل لعام',
+              activePublic: currentMode === 'public',
+              onClick: () => handleSetMode('public'),
+            },
+            {
+              label: currentMode === 'private' ? '🔒 خاص ✅' : '🔒 تحويل لخاص',
+              activePrivate: currentMode === 'private',
+              onClick: () => handleSetMode('private'),
+            },
+          ],
+          [
+            { label: '📊 إحصائيات', onClick: () => handleCommand('/stats') },
+            { label: '👥 المسموح لهم', onClick: () => handleCommand('/users') },
+          ],
+          [
+            { label: '🧪 اختبار التحقّق الذاتي', onClick: () => handleCommand('/selftest') },
+          ],
+        ];
+      }
+
+      function renderStartMessage() {
+        const modeLine =
+          currentMode === 'public'
+            ? '🌐 <b>الوضع الحالي:</b> عام — متاح للجميع'
+            : '🔒 <b>الوضع الحالي:</b> خاص — الأدمن والمصرّح لهم فقط';
+        const welcomeHtml =
+          '👋 <b>بوت فك تشفير إعدادات VPN</b>\n\n' +
+          'أرسل ملف إعداد أو الصق رابطاً مشفّراً وسأستخرج لك:\n' +
+          'السيرفر · البورت · اليوزر · الباسورد · البايلود · SNI · إعداد Xray\n\n' +
+          '<b>الصيغ المدعومة:</b>\n' +
+          '• <code>.ehi</code> · <code>.ehil</code> — HTTP Injector\n' +
+          '• <code>.hc</code> — HTTP Custom\n' +
+          '• <code>.ssc</code> — SSH Custom\n' +
+          '• <code>.nm</code> / <code>nm-xxx://</code> — NetMod\n' +
+          '• <code>.dark</code> / <code>darktunnel://</code> — Dark Tunnel\n' +
+          '• <code>.npvt</code> · <code>.hat</code> · <code>.sip</code> · <code>.tls</code>\n' +
+          '• <code>.wyr</code> · <code>.7net</code> · <code>.nur</code> · <code>.maya</code> · <code>.bdnet</code> وغيرها\n' +
+          '• أي صيغة جديدة → اكتشاف تلقائي (Auto Detect)\n' +
+          '• أي ملف أو نص آخر → استخراج عام\n\n' +
+          `${modeLine}\n\n` +
+          '⚠️ للاستخدام الشخصي على إعداداتك. الملفات لا تُخزّن بعد الفك.';
+
+        const kb = [
+          [
+            { label: '👑 لوحة تحكم الأدمن', onClick: () => handleCommand('/panel') },
+            { label: '🧪 اختبار ذاتي', onClick: () => handleCommand('/selftest') },
+          ],
+        ];
+        const safeCh = sanitizeSafeUrl(channelLink.href);
+        if (!channelLink.classList.contains('hidden') && safeCh) {
+          kb.push([{ label: '📢 القناة', url: safeCh }]);
+        }
+        addBotMessage({ html: welcomeHtml, keyboardRows: kb });
+      }
+
+      function renderPanelMessage() {
+        if (!isAdmin) {
+          addBotMessage({
+            html:
+              '🔒 <b>لوحة التحكم محمية</b>\n\n' +
+              (needsSetup
+                ? 'أنشئ كلمة مرور الأدمن من الشريط الجانبي لتفعيل التحكم في وضع البوت (عام / خاص).'
+                : 'سجّل دخول الأدمن من الشريط الجانبي لتتمكن من تحويل البوت بين عام وخاص وإدارة المستخدمين.'),
+            variant: 'locked',
+            keyboardRows: [[{ label: 'فتح لوحة الأدمن', onClick: () => openSidebar() }]],
+          });
+          return;
+        }
+        const modeLine =
+          currentMode === 'public'
+            ? '🌐 <b>الوضع:</b> عام — أي مستخدم يقدر يستخدم البوت'
+            : `🔒 <b>الوضع:</b> خاص — المسموح لهم: ${allowedUsers.length} غير الأدمن`;
+        addBotMessage({
+          html:
+            '👑 <b>لوحة تحكم البوت</b>\n\n' +
+            `${modeLine}\n\n` +
+            '<b>الأوامر المتاحة:</b>\n' +
+            '• <code>/public</code> — تحويل لعام\n' +
+            '• <code>/private</code> — تحويل لخاص\n' +
+            '• <code>/allow 123456</code> — إضافة مستخدم\n' +
+            '• <code>/deny 123456</code> — حذف مستخدم\n' +
+            '• <code>/users</code> — قائمة المسموح لهم',
+          keyboardRows: buildPanelKeyboardRows(),
+        });
+      }
+
+      async function runSelfTestInChat() {
+        const loading = addLoadingBotMessage('جارٍ تشغيل اختبار التحقّق الذاتي…');
+        try {
+          const data = await apiFetch('./api/selftest', {}, false);
+          const wrap = document.createElement('div');
+          const title = document.createElement('b');
+          title.textContent = data.ok ? '✅ نتائج التحقّق الذاتي — كلها سليمة' : '⚠️ نتائج التحقّق الذاتي';
+          wrap.appendChild(title);
+          const ul = document.createElement('ul');
+          ul.className = 'checks-list';
+          for (const check of data.checks || []) {
+            const li = document.createElement('li');
+            li.className = check.ok ? 'ok' : 'fail';
+            li.textContent = `${check.ok ? '✅' : '❌'} ${check.label}${check.detail ? ' — ' + check.detail : ''}`;
+            ul.appendChild(li);
+          }
+          wrap.appendChild(ul);
+          updateBotBubbleContent(loading, { customContent: wrap });
+        } catch (err) {
+          updateBotBubbleContent(loading, { text: `❌ ${err.message}`, variant: 'error' });
+        }
+      }
+
+      async function handleCommand(rawText) {
+        const parts = rawText.trim().split(/\s+/);
+        const cmd = parts[0].toLowerCase().split('@')[0];
+        const arg = parts[1] || '';
+
+        if (cmd === '/start' || cmd === '/help') {
+          renderStartMessage();
+          return;
+        }
+        if (cmd === '/panel') {
+          renderPanelMessage();
+          return;
+        }
+        if (cmd === '/public') {
+          await handleSetMode('public');
+          return;
+        }
+        if (cmd === '/private') {
+          await handleSetMode('private');
+          return;
+        }
+        if (cmd === '/stats') {
+          await refreshStatus();
+          const modeLine = currentMode === 'public' ? 'عام 🌐' : 'خاص 🔒';
+          addBotMessage({
+            html:
+              '📊 <b>إحصائيات البوت</b>\n\n' +
+              `• الوضع: <b>${modeLine}</b>\n` +
+              `• ملفات مفكوكة: <code>${currentStats.files || 0}</code>\n` +
+              `• نصوص مفكوكة: <code>${currentStats.texts || 0}</code>\n` +
+              `• مستخدمون: <code>${currentStats.users || 0}</code>\n` +
+              `• حالات فشل: <code>${currentStats.fails || 0}</code>`,
+            keyboardRows: isAdmin ? buildPanelKeyboardRows() : undefined,
+          });
+          return;
+        }
+        if (cmd === '/users') {
+          if (!isAdmin) {
+            addBotMessage({
+              text: '🔒 قائمة المسموح لهم متاحة للأدمن فقط.',
+              variant: 'locked',
+              keyboardRows: [[{ label: 'تسجيل دخول الأدمن', onClick: () => openSidebar() }]],
+            });
+            return;
+          }
+          const lines = allowedUsers.map((u) => `• <code>${u}</code>`);
+          addBotMessage({
+            html:
+              '👥 <b>المسموح لهم في الوضع الخاص</b>\n\n' +
+              (lines.length ? lines.join('\n') : '(لا يوجد مستخدمون مضافون حالياً)') +
+              '\n\nللإضافة: <code>/allow ايدي</code>\nللحذف: <code>/deny ايدي</code>',
+            keyboardRows: buildPanelKeyboardRows(),
+          });
+          return;
+        }
+        if (cmd === '/allow') {
+          if (!isAdmin) {
+            addBotMessage({ text: '🔒 أمر /allow متاح للأدمن فقط.', variant: 'locked' });
+            return;
+          }
+          if (!arg) {
+            addBotMessage({ html: 'اكتب الآيدي بعد الأمر، مثال: <code>/allow 123456789</code>' });
+            return;
+          }
+          await handleAddAllowed(arg);
+          return;
+        }
+        if (cmd === '/deny') {
+          if (!isAdmin) {
+            addBotMessage({ text: '🔒 أمر /deny متاح للأدمن فقط.', variant: 'locked' });
+            return;
+          }
+          if (!/^\d{1,20}$/.test(arg)) {
+            addBotMessage({ html: 'اكتب الآيدي بعد الأمر، مثال: <code>/deny 123456789</code>' });
+            return;
+          }
+          await handleRemoveAllowed(arg);
+          return;
+        }
+        if (cmd === '/selftest') {
+          await runSelfTestInChat();
+          return;
+        }
+        if (cmd === '/broadcast') {
+          if (!isAdmin) {
+            addBotMessage({ text: '🔒 أمر /broadcast متاح للأدمن فقط.', variant: 'locked' });
+            return;
+          }
+          const body = rawText.slice(parts[0].length).trim();
+          if (!body) {
+            addBotMessage({ html: 'اكتب نص الرسالة بعد الأمر: <code>/broadcast نص الرسالة</code>' });
+            return;
+          }
+          broadcastInput.value = body;
+          await handleBroadcast();
+          addBotMessage({ text: broadcastMsg.textContent || 'تم تنفيذ أمر الإرسال الجماعي.' });
+          return;
+        }
+        addBotMessage({
+          html: 'أمر غير معروف. استخدم <code>/start</code> أو <code>/panel</code> لعرض الأوامر المتاحة.',
+        });
+      }
+
+      async function handleSendText() {
+        if (busy) return;
+        const text = composerInput.value.trim();
+        if (!text) return;
+        composerInput.value = '';
+        composerInput.style.height = 'auto';
+        cmdPopover.classList.add('hidden');
+        addUserMessage({ text });
+
+        if (text.startsWith('/')) {
+          await handleCommand(text);
+          return;
+        }
+
+        busy = true;
+        sendBtn.disabled = true;
+        const loading = addLoadingBotMessage('جارٍ تحليل النص وفك التشفير…');
+        try {
+          const includeAuth = isAdmin && !previewAsRegularUser;
+          const data = await apiFetch(
+            './api/analyze/text',
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ text }),
+            },
+            includeAuth
+          );
+          renderAnalysisBubble(loading, data);
+          refreshStatus();
+        } catch (err) {
+          if (err.status === 403 && err.data?.locked) {
+            updateBotBubbleContent(loading, {
+              html:
+                '🔒 <b>البوت خاص حالياً</b>\n\nالاستخدام مقفول لغير الأدمن والمستخدمين المصرّح لهم. ' +
+                (isAdmin ? 'أوقف وضع "معاينة كمستخدم عادي" أو حوّل البوت إلى عام.' : 'سجّل الدخول كأدمن أو تواصل مع صاحب البوت.'),
+              variant: 'locked',
+              keyboardRows: isAdmin
+                ? [[{ label: '🌐 تحويل لعام', onClick: () => handleSetMode('public') }]]
+                : [[{ label: 'دخول الأدمن', onClick: () => openSidebar() }]],
+            });
+          } else {
+            updateBotBubbleContent(loading, { text: `❌ ${err.message}`, variant: 'error' });
+          }
+        } finally {
+          busy = false;
+          sendBtn.disabled = false;
+        }
+      }
+
+      async function handleSendFile(file) {
+        if (!file || busy) return;
+        if (file.size === 0) {
+          showToast('الملف المختار فارغ.', 'err');
+          return;
+        }
+        if (file.size > maxFileMb * 1024 * 1024) {
+          showToast(`حجم الملف أكبر من الحد المسموح (${maxFileMb} ميجا).`, 'err');
+          return;
+        }
+
+        addUserMessage({ file });
+        busy = true;
+        sendBtn.disabled = true;
+        attachBtn.disabled = true;
+        const loading = addLoadingBotMessage('جارٍ رفع الملف وفك تشفيره…');
+        try {
+          const includeAuth = isAdmin && !previewAsRegularUser;
+          const buffer = await file.arrayBuffer();
+          const contentBase64 = bytesToBase64(new Uint8Array(buffer));
+          let data;
+          try {
+            data = await apiFetch(
+              './api/analyze/file-json',
+              {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  filename: file.name || 'config.bin',
+                  contentBase64,
+                }),
+              },
+              includeAuth
+            );
+          } catch (err) {
+            if (err.status) throw err;
+            const form = new FormData();
+            form.append('file', file);
+            data = await apiFetch('./api/analyze/file', { method: 'POST', body: form }, includeAuth);
+          }
+          renderAnalysisBubble(loading, data);
+          refreshStatus();
+        } catch (err) {
+          if (err.status === 403 && err.data?.locked) {
+            updateBotBubbleContent(loading, {
+              html:
+                '🔒 <b>البوت خاص حالياً</b>\n\nالاستخدام مقفول لغير الأدمن والمستخدمين المصرّح لهم.',
+              variant: 'locked',
+              keyboardRows: isAdmin
+                ? [[{ label: '🌐 تحويل لعام', onClick: () => handleSetMode('public') }]]
+                : [[{ label: 'دخول الأدمن', onClick: () => openSidebar() }]],
+            });
+          } else {
+            updateBotBubbleContent(loading, { text: `❌ ${err.message}`, variant: 'error' });
+          }
+        } finally {
+          busy = false;
+          sendBtn.disabled = false;
+          attachBtn.disabled = false;
+          fileInput.value = '';
+        }
+      }
+
+      // Sidebar controls
+      function openSidebar() {
+        sidebar.classList.add('open');
+        backdrop.classList.add('open');
+      }
+
+      function closeSidebar() {
+        sidebar.classList.remove('open');
+        backdrop.classList.remove('open');
+      }
+
+      menuToggleBtn.addEventListener('click', openSidebar);
+      sidebarCloseBtn.addEventListener('click', closeSidebar);
+      backdrop.addEventListener('click', closeSidebar);
+      openPanelBtn.addEventListener('click', () => {
+        if (window.innerWidth <= 900) openSidebar();
+        else handleCommand('/panel');
+      });
+
+      setupAdminBtn.addEventListener('click', handleAdminSetup);
+      setupPassInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') handleAdminSetup();
+      });
+
+      loginAdminBtn.addEventListener('click', handleAdminLogin);
+      loginPassInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') handleAdminLogin();
+      });
+
+      logoutAdminBtn.addEventListener('click', handleAdminLogout);
+      modePublicBtn.addEventListener('click', () => handleSetMode('public'));
+      modePrivateBtn.addEventListener('click', () => handleSetMode('private'));
+      previewUserBtn.addEventListener('click', () => {
+        previewAsRegularUser = !previewAsRegularUser;
+        renderUI();
+        showToast(
+          previewAsRegularUser ? 'تم تفعيل معاينة المستخدم العادي.' : 'العودة لصلاحيات الأدمن.'
+        );
+      });
+
+      allowUserBtn.addEventListener('click', () => handleAddAllowed());
+      allowUserInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') handleAddAllowed();
+      });
+      broadcastBtn.addEventListener('click', handleBroadcast);
+
+      // Command buttons in sidebar & popover
+      document.querySelectorAll('[data-cmd]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const cmd = btn.getAttribute('data-cmd');
+          cmdPopover.classList.add('hidden');
+          if (window.innerWidth <= 900) closeSidebar();
+          addUserMessage({ text: cmd });
+          handleCommand(cmd);
+        });
+      });
+
+      cmdMenuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        cmdPopover.classList.toggle('hidden');
+      });
+      document.addEventListener('click', (e) => {
+        if (!cmdPopover.contains(e.target) && e.target !== cmdMenuBtn) {
+          cmdPopover.classList.add('hidden');
+        }
+      });
+
+      attachBtn.addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', () => {
+        const file = fileInput.files?.[0];
+        if (file) handleSendFile(file);
+      });
+
+      composerInput.addEventListener('input', () => {
+        composerInput.style.height = 'auto';
+        composerInput.style.height = `${Math.min(composerInput.scrollHeight, 140)}px`;
+      });
+
+      composerInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          handleSendText();
+        }
+      });
+      sendBtn.addEventListener('click', handleSendText);
+
+      // Drag and drop file onto chat pane
+      let dragDepth = 0;
+      chatPane.addEventListener('dragenter', (e) => {
+        e.preventDefault();
+        dragDepth++;
+        dropOverlay.classList.remove('hidden');
+      });
+      chatPane.addEventListener('dragover', (e) => {
+        e.preventDefault();
+      });
+      chatPane.addEventListener('dragleave', (e) => {
+        e.preventDefault();
+        dragDepth = Math.max(0, dragDepth - 1);
+        if (dragDepth === 0) dropOverlay.classList.add('hidden');
+      });
+      chatPane.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dragDepth = 0;
+        dropOverlay.classList.add('hidden');
+        const file = e.dataTransfer?.files?.[0];
+        if (file) handleSendFile(file);
+      });
+
+      // Boot
+      refreshStatus().then(() => {
+        renderStartMessage();
+      });
+      setInterval(refreshStatus, 15000);
+    </script>
+  </body>
+</html>
