@@ -1,0 +1,8 @@
+{
+  "name": "Remix vpn_un_decrypted",
+  "description": "Imported from GitHub: fededd22/vpn_un_decrypted",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
